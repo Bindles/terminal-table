@@ -448,6 +448,7 @@ module Terminal
       it "should not be equal if the other object does not respond_to? :headings" do
         table_one = Table.new
         table_two = Object.new
+        allow(table_two).to receive(:render).and_return('')
         allow(table_two).to receive(:rows).and_return([])
         table_one.should_not eq table_two
       end
@@ -455,7 +456,7 @@ module Terminal
       it "should not be equal if the other object does not respond_to? :rows" do
         table_one = Table.new
         table_two = Object.new
-        allow(table_two).to receive(:rows).and_return([])
+        allow(table_two).to receive(:render).and_return('')
         table_one.should_not eq table_two
       end
 
@@ -515,6 +516,29 @@ module Terminal
           | 3 | 4 |
           +---+---+
           | 5 | 6 |
+          +---+---+
+        EOF
+      end
+
+      it "renders separators enabled through the style after a render" do
+        @table.rows = [[1, 2], [3, 4]]
+        @table.render
+        @table.style.all_separators = true
+        @table.render.should eq <<-EOF.deindent
+          +---+---+
+          | 1 | 2 |
+          +---+---+
+          | 3 | 4 |
+          +---+---+
+        EOF
+      end
+
+      it "renders a border removed through the style after a render" do
+        @table.rows = [[1, 2]]
+        @table.render
+        @table.style.border_top = false
+        @table.render.should eq <<-EOF.deindent
+          | 1 | 2 |
           +---+---+
         EOF
       end

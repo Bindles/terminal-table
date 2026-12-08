@@ -22,6 +22,13 @@ module Terminal
       yield_or_eval(&block) if block
 
       style.on_change(:width) { require_column_widths_recalc }
+      style.on_change(:border) do
+        require_column_widths_recalc
+        invalidate_elaboration
+      end
+      [:all_separators, :border_top, :border_bottom].each do |attr|
+        style.on_change(attr) { invalidate_elaboration }
+      end
     end
 
     ##
@@ -38,10 +45,10 @@ module Terminal
     # Add a row.
 
     def add_row array
+      invalidate_elaboration
       row = array == :separator ? Separator.new(self) : Row.new(self, array)
       @rows << row
       require_column_widths_recalc unless row.is_a?(Separator)
-      invalidate_elaboration
     end
     alias :<< :add_row
 
@@ -49,8 +56,8 @@ module Terminal
     # Add a separator.
 
     def add_separator(border_type: :div)
-      @rows << Separator.new(self, border_type: border_type)
       invalidate_elaboration
+      @rows << Separator.new(self, border_type: border_type)
     end
 
     def cell_spacing
@@ -114,12 +121,12 @@ module Terminal
       return if arrays.nil?
 
       arrays = [arrays] unless arrays.first.is_a?(Array)
+      invalidate_elaboration
       @headings = arrays.map do |array|
         row = Row.new(self, array)
         require_column_widths_recalc
         row
       end
-      invalidate_elaboration
     end
 
     ##
@@ -188,14 +195,14 @@ module Terminal
     end
 
     def rows= array
-      @rows = []
       invalidate_elaboration
+      @rows = []
       array.each { |arr| self << arr }
     end
 
     def style=(options)
-      style.apply options
       invalidate_elaboration
+      style.apply options
     end
 
     def style
@@ -203,9 +210,9 @@ module Terminal
     end
 
     def title=(title)
+      invalidate_elaboration
       @title = title
       require_column_widths_recalc
-      invalidate_elaboration
     end
 
     ##
@@ -213,7 +220,7 @@ module Terminal
     # if it contains the same headings and rows.
 
     def == other
-      if other.respond_to? :render and other.respond_to? :rows
+      if other.respond_to? :render and other.respond_to? :rows and other.respond_to? :headings
         self.headings == other.headings and self.rows == other.rows
       else
         false
