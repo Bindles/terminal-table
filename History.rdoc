@@ -56,7 +56,7 @@ And now the `+` character above the word Title is removed, as it is no longer co
 In support of this update, the following issues were addressed:
 - colspan creates conflict with colorize (#95)
 - Use nice UTF box-drawing characters by default (#99)
-    - Note that `AsciiBorder` is stll the default
+    - Note that `AsciiBorder` is still the default
 - Border-left and border-right style (#100)
 - Helper function to style as Markdown (#111)
     - Achieved using `MarkdownBorder`

@@ -39,7 +39,7 @@ module Terminal
         if supported.include?(val.to_s)
           @alignment = val
         else
-          raise "Aligment must be one of: #{supported.join(' ')}"
+          raise "Alignment must be one of: #{supported.join(' ')}"
         end
       end
 

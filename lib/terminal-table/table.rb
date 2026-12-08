@@ -7,7 +7,7 @@ module Terminal
     attr_reader :headings
 
     ##
-    # Generates a ASCII/Unicode table with the given _options_.
+    # Generates an ASCII/Unicode table with the given _options_.
 
     def initialize options = {}, &block
       @elaborated = false
@@ -207,6 +207,8 @@ module Terminal
     def == other
       if other.respond_to? :render and other.respond_to? :rows
         self.headings == other.headings and self.rows == other.rows
+      else
+        false
       end
     end
 
@@ -313,7 +315,7 @@ module Terminal
 
         # at most one width can be greater than the reference width.
         if left_width <= ref_left_width and right_width <= ref_right_width
-          # use refernce width (evenly partition).
+          # use reference width (evenly partition).
           left_width = ref_left_width
           right_width = ref_right_width
         else

@@ -6,8 +6,9 @@ module Terminal
       # `prevrow`, `nextrow` contain references to adjacent rows.
       #
       # `border_type` is a symbol used to control which type of border is used
-      # on the separator (:top for top-edge, :bot for bottom-edge,
-      # :div for interior, and :strong for emphasized-interior)
+      # on the separator (:top for the top edge, :bot for the bottom edge,
+      # :div for an interior separator, and the extra styles listed by
+      # UnicodeBorder::ALLOWED_SEPARATOR_BORDER_STYLES).
       #
       # `implicit` is false for user-added separators, and true for
       # implicit/auto-generated separators.
