@@ -1,3 +1,10 @@
+Unreleased
+==========
+
+- A gem built from a source tarball now includes its files.
+- `Table#==` now returns `false` for unrelated objects instead of `nil`.
+- Tables changed after rendering no longer reuse stale rows.
+
 4.1.0 / 2026-12-01
 ==================
 

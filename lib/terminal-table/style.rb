@@ -221,10 +221,10 @@ module Terminal
           klass_str = val.to_s.split('_').collect(&:capitalize).join + "Border"
           begin
             klass = Terminal::Table::const_get(klass_str)
-            @border = klass.new
           rescue NameError
             raise "Cannot lookup class Terminal::Table::#{klass_str} from symbol #{val.inspect}"
           end
+          @border = klass.new
         else
           @border = val
         end

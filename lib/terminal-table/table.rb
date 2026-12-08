@@ -11,6 +11,7 @@ module Terminal
 
     def initialize options = {}, &block
       @elaborated = false
+      @elaborated_rows = []
       @headings = []
       @rows = []
       @column_widths = []
@@ -40,6 +41,7 @@ module Terminal
       row = array == :separator ? Separator.new(self) : Row.new(self, array)
       @rows << row
       require_column_widths_recalc unless row.is_a?(Separator)
+      invalidate_elaboration
     end
     alias :<< :add_row
 
@@ -48,6 +50,7 @@ module Terminal
 
     def add_separator(border_type: :div)
       @rows << Separator.new(self, border_type: border_type)
+      invalidate_elaboration
     end
 
     def cell_spacing
@@ -109,13 +112,14 @@ module Terminal
 
     def headings= arrays
       return if arrays.nil?
-  
+
       arrays = [arrays] unless arrays.first.is_a?(Array)
       @headings = arrays.map do |array|
         row = Row.new(self, array)
         require_column_widths_recalc
         row
       end
+      invalidate_elaboration
     end
 
     ##
@@ -160,8 +164,9 @@ module Terminal
         end
       end
       
+      @elaborated_rows = buffer
       @elaborated = true
-      @rows = buffer
+      buffer
     end
 
     ##
@@ -169,7 +174,7 @@ module Terminal
 
     def render
       elaborate_rows unless @elaborated
-      rows = @rows
+      rows = @elaborated_rows
       rows = rows.reject { |r| r.is_a?(Separator) && r.implicit } if style.border.is_a?(NoneBorder)
       rows.map { |r| style.margin_left + r.render.rstrip.gsub(/[ \t]*\n/) { "\n" + style.margin_left } }.join("\n")
     end
@@ -184,11 +189,13 @@ module Terminal
 
     def rows= array
       @rows = []
+      invalidate_elaboration
       array.each { |arr| self << arr }
     end
 
     def style=(options)
       style.apply options
+      invalidate_elaboration
     end
 
     def style
@@ -198,6 +205,7 @@ module Terminal
     def title=(title)
       @title = title
       require_column_widths_recalc
+      invalidate_elaboration
     end
 
     ##
@@ -367,6 +375,10 @@ module Terminal
 
     def require_column_widths_recalc
       @require_column_widths_recalc = true
+    end
+
+    def invalidate_elaboration
+      @elaborated = false
     end
 
     def column_widths

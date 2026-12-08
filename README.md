@@ -41,8 +41,8 @@ table = Terminal::Table.new :rows => rows
 # | Three | 3 |
 # +-------+---+
 ```
-The constructor can also be given a block which is either yielded the Table
-object or instance evaluated:
+The constructor also accepts a block. The block is either yielded the table,
+or evaluated in the table's context:
 
 ```ruby
 table = Terminal::Table.new do |t|
